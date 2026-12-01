@@ -24,4 +24,13 @@ if (PITCH.includes("\n") || PITCH.includes("\r")) {
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, "entry.txt"), PITCH + "\n", "utf8");
+const outPath = join(outDir, "entry.txt");
+writeFileSync(outPath, PITCH + "\n", "utf8");
+
+// Round-trip check: the grader reads exactly what we wrote, so confirm the
+// file on disk is byte-for-byte the pitch plus one newline before we exit.
+import { readFileSync } from "node:fs";
+const written = readFileSync(outPath, "utf8");
+if (written !== PITCH + "\n") {
+  throw new Error("entry.txt round-trip mismatch: file differs from the pitch");
+}
